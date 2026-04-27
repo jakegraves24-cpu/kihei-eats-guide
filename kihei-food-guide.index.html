@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kihei Eats Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #F5EFE3;
+    --ocean: #1A6B8A;
+    --deep: #0D3D52;
+    --coral: #E8663D;
+    --gold: #D4A84B;
+    --mint: #4A9E8A;
+    --warm: #F7F2E8;
+    --text: #1C1C1C;
+    --muted: #7A7265;
+    --card: #FFFFFF;
+    --open: #2E7D4F;
+    --closed: #B85C38;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--deep);
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--sand);
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+
+  .header h1 span {
+    color: var(--gold);
+  }
+
+  .time-badge {
+    background: var(--ocean);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  /* FILTER TABS */
+  .filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.75);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .filter-btn.active {
+    background: var(--gold);
+    color: var(--deep);
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* OPEN NOW TOGGLE */
+  .open-toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--warm);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #ccc;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+
+  .toggle-switch input:checked + .toggle-slider {
+    background: var(--open);
+  }
+
+  .toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(18px);
+  }
+
+  .toggle-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .current-time-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 16px 6px;
+  }
+
+  /* CARDS */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 12px 80px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 3px 10px rgba(0,0,0,0.04);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .card.breakfast::before { background: var(--gold); }
+  .card.snack::before { background: var(--coral); }
+  .card.lunch::before { background: var(--mint); }
+  .card.dinner::before { background: var(--ocean); }
+  .card.huli::before { background: var(--coral); }
+  .card.poke::before { background: #7B4FA6; }
+
+  .card.closed-now {
+    opacity: 0.45;
+  }
+
+  .card.hidden { display: none; }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    flex: 1;
+    margin-right: 10px;
+  }
+
+  .status-dot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .status-dot.open {
+    background: #E8F5EE;
+    color: var(--open);
+  }
+
+  .status-dot.closed {
+    background: #FDF0EB;
+    color: var(--closed);
+  }
+
+  .status-dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 8px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .tag.breakfast { background: #FEF8E7; color: #9A6E00; }
+  .tag.snack { background: #FDF0EB; color: #B85C38; }
+  .tag.lunch { background: #E8F5F2; color: #2E7D62; }
+  .tag.dinner { background: #E8F2F8; color: #1A5A75; }
+  .tag.huli { background: #FDF0EB; color: #B85C38; }
+  .tag.poke { background: #F3EDF9; color: #6A3D9A; }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .card-hours {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .card-hours .clock-icon {
+    font-size: 12px;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f0ece4;
+  }
+
+  .card-address {
+    font-size: 11px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .map-btn {
+    background: var(--deep);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .map-btn:hover { background: var(--ocean); }
+
+  /* HULI HULI SPECIAL BANNER */
+  .huli-banner {
+    background: linear-gradient(135deg, #E8663D, #D4512A);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin: 6px 12px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .huli-banner strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    display: none;
+  }
+
+  .empty-state.visible { display: block; }
+  .empty-state .emoji { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  /* RATING STARS */
+  .rating {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .price {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .card-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>Kihei <span>&</span> Wailea<br>Eats Guide</h1>
+    <div class="time-badge" id="timeBadge">Loading...</div>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('breakfast', this)">☀️ Breakfast</button>
+    <button class="filter-btn" onclick="setFilter('snack', this)">🍦 Snacks</button>
+    <button class="filter-btn" onclick="setFilter('lunch', this)">🌮 Lunch</button>
+    <button class="filter-btn" onclick="setFilter('dinner', this)">🌅 Dinner</button>
+    <button class="filter-btn" onclick="setFilter('huli', this)">🍗 Huli Huli</button>
+    <button class="filter-btn" onclick="setFilter('poke', this)">🐟 Poke</button>
+  </div>
+</div>
+
+<div class="open-toggle-wrap">
+  <label class="toggle-switch">
+    <input type="checkbox" id="openNowToggle" onchange="applyFilters()">
+    <span class="toggle-slider"></span>
+  </label>
+  <span class="toggle-label">Open now only</span>
+  <span class="current-time-note" id="currentTimeNote"></span>
+</div>
+
+<div id="huliWarning" class="huli-banner" style="display:none">
+  <strong>🍗 Huli Huli Heads Up</strong>
+  The best spots sell out fast — aim to arrive before 2pm. Cash-friendly!
+</div>
+
+<div class="cards" id="cardsContainer"></div>
+<div class="empty-state" id="emptyState">
+  <div class="emoji">🍽️</div>
+  <p>No spots match your filters right now.<br>Try turning off "Open now only."</p>
+</div>
+
+<script>
+const spots = [
+  {
+    name: "Akamai Coffee Co.",
+    categories: ["breakfast"],
+    tags: ["breakfast"],
+    desc: "The go-to morning stop in Kihei. Smooth lattes, cold brew, and beautiful café vibes. Try the Hawaiian Honeybee latte.",
+    hours: "Mon–Sat 6am–6pm, Sun 6am–6pm",
+    openHours: { start: 6, end: 18, days: [0,1,2,3,4,5,6] },
+    address: "1325 S Kihei Rd",
+    rating: 4.6,
+    price: "$",
+    maps: "https://maps.google.com/?cid=10666783224414415384"
+  },
+  {
+    name: "Sugar Beach Bake Shop",
+    categories: ["breakfast", "snack"],
+    tags: ["breakfast", "snack"],
+    desc: "Famous malasadas — lilikoi and coconut are the must-orders. Get here before 9am or risk selling out. Closed Sundays.",
+    hours: "Mon–Sat 6am–2pm",
+    openHours: { start: 6, end: 14, days: [1,2,3,4,5,6] },
+    address: "61 S Kihei Rd",
+    rating: 4.7,
+    price: "$",
+    maps: "https://maps.google.com/?cid=4744150576041834851"
+  },
+  {
+    name: "The Cinnamon Roll Place",
+    categories: ["breakfast", "snack"],
+    tags: ["breakfast", "snack"],
+    desc: "A Kihei icon since 1981. Fresh rolls made every morning with a secret recipe — gooey, warm, and worth the line. Try the cream cheese roll or the mac nut topping. Order ahead online to skip the wait. Also the bakery that supplies rolls to the Kai Kanani snorkel tour. Closed Tuesdays.",
+    hours: "Mon & Wed–Sun 6am–2pm (Closed Tues)",
+    openHours: { start: 6, end: 14, days: [0,1,3,4,5,6] },
+    address: "2463 S Kihei Rd",
+    rating: 4.5,
+    price: "$",
+    maps: "https://maps.google.com/search?q=The+Cinnamon+Roll+Place+2463+S+Kihei+Rd"
+  },
+  {
+    name: "Nalu's South Shore Grill",
+    categories: ["breakfast", "lunch", "dinner"],
+    tags: ["breakfast", "lunch", "dinner"],
+    desc: "Best all-day breakfast in Kihei. The cornflake-crusted French toast is legendary. Big menu, great prices, live music nightly. Expect a line — it moves fast.",
+    hours: "Daily 8am–9pm",
+    openHours: { start: 8, end: 21, days: [0,1,2,3,4,5,6] },
+    address: "1280 S Kihei Rd",
+    rating: 4.6,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=11636875610496393852"
+  },
+  {
+    name: "Humble Market Kitchin",
+    categories: ["breakfast", "dinner"],
+    tags: ["breakfast", "dinner"],
+    desc: "Roy Yamaguchi's acclaimed restaurant at the Wailea Beach Resort. Spectacular ocean views. Breakfast 6:30–10:30am, dinner 5–9pm. Book ahead for sunset.",
+    hours: "Daily 6:30–10:30am & 5–9pm",
+    openHours: { start: 6.5, end: 10.5, days: [0,1,2,3,4,5,6], secondStart: 17, secondEnd: 21 },
+    address: "3700 Wailea Alanui Dr",
+    rating: 4.3,
+    price: "$$$",
+    maps: "https://maps.google.com/?cid=3864369847714829765"
+  },
+  {
+    name: "Ululani's Hawaiian Shave Ice",
+    categories: ["snack"],
+    tags: ["snack"],
+    desc: "The best shave ice on Maui, full stop. Fluffy snow-like ice with vibrant natural flavors. Add a scoop of ice cream at the bottom. Lines are worth it.",
+    hours: "Daily 10:30am–6:30pm",
+    openHours: { start: 10.5, end: 18.5, days: [0,1,2,3,4,5,6] },
+    address: "61 S Kihei Rd",
+    rating: 4.8,
+    price: "$",
+    maps: "https://maps.google.com/?cid=4775430345856155112"
+  },
+  {
+    name: "Huli Huli Chicken & Ribs",
+    categories: ["snack", "huli"],
+    tags: ["snack", "huli"],
+    desc: "The local legend at the Kihei Craft Fair. Charcoal-grilled chicken and ribs served with rice and corn. Follow the smoke down S Kihei Rd. Arrive before 2pm — they sell out!",
+    hours: "Wed–Sat 9am–4:30pm",
+    openHours: { start: 9, end: 16.5, days: [3,4,5,6] },
+    address: "1204 S Kihei Rd (Kihei Craft Fair)",
+    rating: 4.3,
+    price: "$",
+    maps: "https://maps.google.com/?cid=5513801852171958843",
+    huliAlert: true
+  },
+  {
+    name: "Pele's Huli Huli Chicken",
+    categories: ["snack", "huli"],
+    tags: ["snack", "huli"],
+    desc: "Daily huli huli — charcoal flavor, fall-off-the-bone tender. Open every day, making it your most reliable huli huli option in Kihei.",
+    hours: "Daily 11am–8pm",
+    openHours: { start: 11, end: 20, days: [0,1,2,3,4,5,6] },
+    address: "177 S Kihei Rd",
+    rating: 4.4,
+    price: "$",
+    maps: "https://maps.google.com/search?q=Pele%27s+Huli+Huli+Chicken+Kihei",
+    huliAlert: true
+  },
+  {
+    name: "South Maui Fish Company",
+    categories: ["lunch", "dinner", "poke"],
+    tags: ["lunch", "dinner", "poke"],
+    desc: "Rated 4.8 stars — the highest on this list. Featured on Diners, Drive-Ins & Dives. Fresh-caught fish daily, incredible poke by the pound, and massive fish tacos. Come early. Closed Sundays.",
+    hours: "Mon–Sat 11:30am–2:30pm & 5–8pm",
+    openHours: { start: 11.5, end: 14.5, days: [1,2,3,4,5,6], secondStart: 17, secondEnd: 20 },
+    address: "1794 S Kihei Rd",
+    rating: 4.8,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=18427463650511562298"
+  },
+  {
+    name: "Havens",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "Best-kept takeout secret in Kihei. Smash burgers, noodles, fish burger — everything is excellent and affordable. Order online and pick up fast. Next to the Shell station.",
+    hours: "Hours vary — check Google",
+    openHours: { start: 11, end: 20, days: [1,2,3,4,5,6] },
+    address: "30 Manao Kala St",
+    rating: 4.6,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=5128794465179598292"
+  },
+  {
+    name: "Kitoko Food Truck",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "Gourmet food truck tucked in the lush South Maui Gardens oasis. If the lobster benedict is on the menu, don't skip it. Live music in the garden. One of the most memorable meals in South Maui.",
+    hours: "Daily 11am–8pm",
+    openHours: { start: 11, end: 20, days: [0,1,2,3,4,5,6] },
+    address: "35 Auhana Rd (South Maui Gardens)",
+    rating: 4.7,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=14545712466243586612"
+  },
+  {
+    name: "Da Kitchen",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "The definitive Hawaiian comfort food spot. Deep-fried Spam musubi, loco moco, kalua pork plate lunches. Generous portions, local prices. Closed Sundays.",
+    hours: "Mon–Sat 11am–8pm",
+    openHours: { start: 11, end: 20, days: [1,2,3,4,5,6] },
+    address: "1215 S Kihei Rd",
+    rating: 4.5,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=2729143789355195565"
+  },
+  {
+    name: "Monkeypod Kitchen",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "Best happy hour in South Maui. The lilikoi foam mai tai is legendary. Great food too — macadamia nut mahi mahi, jalapeño mashed potatoes. Live music, laid-back vibe. Open late.",
+    hours: "Daily 11am–10pm",
+    openHours: { start: 11, end: 22, days: [0,1,2,3,4,5,6] },
+    address: "10 Wailea Gateway Pl",
+    rating: 4.5,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=9850937710620919292"
+  },
+  {
+    name: "Gather on Maui",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "The best sunset views in all of South Maui. Perched on the Wailea golf course overlooking the ocean and Molokini. Contemporary farm-to-table menu. Perfect happy hour spot.",
+    hours: "Daily 11am–8pm",
+    openHours: { start: 11, end: 20, days: [0,1,2,3,4,5,6] },
+    address: "100 Wailea Golf Club Dr",
+    rating: 4.5,
+    price: "$$$",
+    maps: "https://maps.google.com/?cid=10927372729691520348"
+  },
+  {
+    name: "Maui Brew Co.",
+    categories: ["lunch", "dinner"],
+    tags: ["lunch", "dinner"],
+    desc: "Open-air brewery with a huge patio and lawn — great for families. Fish tacos, pizza, cornhole. Casual and fun. Closed Sundays.",
+    hours: "Mon–Sat 11am–10pm",
+    openHours: { start: 11, end: 22, days: [1,2,3,4,5,6] },
+    address: "605 Lipoa Pkwy",
+    rating: 4.3,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=13349029642296421339"
+  },
+  {
+    name: "Matteo's Osteria",
+    categories: ["dinner"],
+    tags: ["dinner"],
+    desc: "Surprising and excellent Italian in Wailea — the bolognese and squid ink pasta are standouts. Great wine list, cozy atmosphere. Dinner only, Tue–Sat.",
+    hours: "Tue–Sat 4:45–8:30pm",
+    openHours: { start: 16.75, end: 20.5, days: [2,3,4,5,6] },
+    address: "161 Wailea Ike Pl",
+    rating: 4.4,
+    price: "$$",
+    maps: "https://maps.google.com/?cid=13377906517192947969"
+  },
+  {
+    name: "The Restaurant at Hotel Wailea",
+    categories: ["dinner"],
+    tags: ["dinner"],
+    desc: "The most romantic dinner on Maui. 3-course prix fixe with panoramic views. Start with a sunset cocktail at the Birdcage Bar — the parakeets go silent exactly at sunset. Worth every penny.",
+    hours: "Daily 5–8:30pm",
+    openHours: { start: 17, end: 20.5, days: [0,1,2,3,4,5,6] },
+    address: "555 Kaukahi St",
+    rating: 4.5,
+    price: "$$$$",
+    maps: "https://maps.google.com/?cid=3534141719122645983"
+  },
+  {
+    name: "Foodland Kihei",
+    categories: ["poke"],
+    tags: ["poke"],
+    desc: "Don't overlook the grocery store — Foodland is a poke institution. The counter is in the back right corner past the produce section. Huge selection, incredibly fresh, and best prices in Kihei. Try the spicy ahi and hot shoyu ahi. You can mix up to 5 flavors by the pound. Sign up for their free Maika'i loyalty card at the register for instant savings.",
+    hours: "Daily 6am–11pm",
+    openHours: { start: 6, end: 23, days: [0,1,2,3,4,5,6] },
+    address: "1881 S Kihei Rd (Kihei Town Center)",
+    rating: 4.4,
+    price: "$",
+    maps: "https://maps.google.com/search?q=Foodland+1881+S+Kihei+Rd+Kihei+HI"
+  },
+  {
+    name: "Tamura's Fine Wine & Liquors",
+    categories: ["poke"],
+    tags: ["poke"],
+    desc: "Don't let the liquor store exterior fool you — the poke counter in the back is legendary. Sashimi-grade ahi, bold flavors, generous portions. The Sunrise poke (spicy creamy ahi with avocado and furikake) is the signature. A dozen+ varieties. Grab poke and a cold beer for the perfect beach sunset setup. Only Maui location.",
+    hours: "Mon–Wed 10am–7pm, Thu–Sat 10am–7:30pm, Sun 10am–6pm",
+    openHours: { start: 10, end: 18, days: [0,1,2,3,4,5,6] },
+    address: "91 E Lipoa St, Kihei",
+    rating: 4.5,
+    price: "$",
+    maps: "https://maps.google.com/search?q=Tamura%27s+Fine+Wine+Liquors+91+E+Lipoa+St+Kihei"
+  },
+  {
+    name: "Tobi's Poke & Shave Ice",
+    categories: ["poke", "snack"],
+    tags: ["poke", "snack"],
+    desc: "🏆 Winner of Best Poke on Maui at the 2026 ʻAipono Awards. Locally sourced ahi, never frozen, cut fresh daily. Just opened their Kihei location in February 2026 — same legendary menu as the beloved Paia original. House-made sauces sold by the bottle. Casual lanai perfect for beach days. Try the shoyu ahi poke and the Tsunami poke bowl.",
+    hours: "Daily 8am–5pm",
+    openHours: { start: 8, end: 17, days: [0,1,2,3,4,5,6] },
+    address: "1819 S Kihei Rd, Kukui Mall (next to Starbucks)",
+    rating: 4.7,
+    price: "$",
+    maps: "https://maps.google.com/search?q=Tobi%27s+Poke+Shave+Ice+1819+S+Kihei+Rd"
+  }
+];
+
+let currentFilter = 'all';
+
+function getHSTTime() {
+  // Always derive HST from real UTC via Intl -- works regardless of user's local timezone
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Pacific/Honolulu',
+    hour: 'numeric', minute: 'numeric',
+    weekday: 'short', hour12: false
+  }).formatToParts(now);
+  const get = type => parts.find(p => p.type === type)?.value;
+  const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const hours = parseInt(get('hour')); // 0-23
+  const minutes = parseInt(get('minute'));
+  const day = dayMap[get('weekday')];
+  return { hours, minutes, day };
+}
+
+function updateTime() {
+  const { hours, minutes } = getHSTTime();
+  const ampm = hours >= 12 ? 'pm' : 'am';
+  const h = hours % 12 || 12;
+  const m = minutes.toString().padStart(2, '0');
+  document.getElementById('timeBadge').textContent = `${h}:${m}${ampm} HST`;
+  document.getElementById('currentTimeNote').textContent = `Now ${h}:${m}${ampm}`;
+  applyFilters();
+}
+
+function isOpen(spot) {
+  const { hours, minutes, day } = getHSTTime();
+  const h = hours + minutes / 60;
+  const oh = spot.openHours;
+  if (!oh.days.includes(day)) return false;
+  const inFirst = h >= oh.start && h < oh.end;
+  const inSecond = oh.secondStart !== undefined && h >= oh.secondStart && h < oh.secondEnd;
+  return inFirst || inSecond;
+}
+
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const openOnly = document.getElementById('openNowToggle').checked;
+  const container = document.getElementById('cardsContainer');
+  const emptyState = document.getElementById('emptyState');
+  const huliWarning = document.getElementById('huliWarning');
+
+  huliWarning.style.display = (currentFilter === 'huli' || currentFilter === 'all') ? 'block' : 'none';
+
+  let visible = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const cats = card.dataset.categories.split(',');
+    const open = card.dataset.open === 'true';
+
+    const matchesCat = currentFilter === 'all' || cats.includes(currentFilter);
+    const matchesOpen = !openOnly || open;
+
+    if (matchesCat && matchesOpen) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  emptyState.classList.toggle('visible', visible === 0);
+}
+
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  container.innerHTML = '';
+
+  // Group by primary category for rendering order
+  const order = ['breakfast', 'snack', 'lunch', 'dinner', 'huli'];
+
+  // Sort spots: open first, then by rating
+  const sorted = [...spots].sort((a, b) => {
+    const ao = isOpen(a) ? 0 : 1;
+    const bo = isOpen(b) ? 0 : 1;
+    if (ao !== bo) return ao - bo;
+    return b.rating - a.rating;
+  });
+
+  sorted.forEach(spot => {
+    const open = isOpen(spot);
+    const primaryCat = spot.categories[0];
+
+    const card = document.createElement('div');
+    card.className = `card ${primaryCat}${open ? '' : ' closed-now'}`;
+    card.dataset.categories = spot.categories.join(',');
+    card.dataset.open = open;
+
+    const tagsHtml = spot.categories.map(c => {
+      const labels = { huli: '🍗 Huli Huli', poke: '🐟 Poke', breakfast: 'Breakfast', snack: 'Snack', lunch: 'Lunch', dinner: 'Dinner' };
+      return `<span class="tag ${c}">${labels[c] || c}</span>`;
+    }).join('');
+
+    const stars = '★'.repeat(Math.floor(spot.rating));
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-name">${spot.name}</div>
+        <div class="status-dot ${open ? 'open' : 'closed'}">${open ? 'Open' : 'Closed'}</div>
+      </div>
+      <div class="card-meta">${tagsHtml}</div>
+      <div class="card-stars-row">
+        <span class="rating">${stars} ${spot.rating}</span>
+        <span class="price">${spot.price}</span>
+      </div>
+      <div class="card-desc">${spot.desc}</div>
+      <div class="card-hours">⏰ ${spot.hours}</div>
+      <div class="card-footer">
+        <div class="card-address">📍 ${spot.address}</div>
+        <a class="map-btn" href="${spot.maps}" target="_blank">→ Map</a>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+// Initialize
+window.addEventListener('load', () => {
+  renderCards();
+  updateTime();
+  // Re-render every minute so open/closed status stays current
+  setInterval(() => {
+    renderCards();
+    updateTime();
+  }, 60000);
+});
+</script>
+</body>
+</html>
